@@ -1,55 +1,62 @@
 # Windows Server Active Directory IAM Lab
 
-## Project Overview
+## About This Lab
 
-I built a Windows Server 2022 home lab to practice identity and access management in Active Directory. I set up a domain controller, provisioned three test users, assigned security groups by job role, delegated password resets to the IT Helpdesk group, and simulated an employee departure.
+I created this lab to practice identity and access tasks that are common in IT support and IAM work. I used Windows Server 2022 in VirtualBox and built a small Active Directory environment with three sample employees.
 
-## Lab Configuration
+This gave me practice with creating users, organizing accounts, using security groups, giving limited permissions to a help desk group, and disabling an account when someone leaves an organization.
 
-| Component | Configuration |
+## Lab Setup
+
+| Item | My setup |
 | --- | --- |
-| Virtualization | Oracle VirtualBox |
-| Domain controller | `DC01`, Windows Server 2022 |
-| Active Directory domain | `iamlab.local` |
-| Server roles | Active Directory Domain Services (AD DS) and DNS |
-| Custom organizational units | `Users`, `Groups`, `Workstations`, and `Disabled Users` under `IAM-Lab` |
-| VirtualBox snapshot | `IAM-Lab-Complete` |
+| Virtual machine | Oracle VirtualBox |
+| Server | `DC01` running Windows Server 2022 |
+| Domain | `iamlab.local` |
+| Server roles | Active Directory Domain Services and DNS |
+| Main OU | `IAM-Lab` |
+| OUs | `Users`, `Groups`, `Workstations`, and `Disabled Users` |
+| Snapshot | `IAM-Lab-Complete` |
 
-## Implementation
+## What I Did
 
-1. Promoted `DC01` to a domain controller and checked the AD DS and DNS roles in Server Manager.
-2. Created the organizational units in Active Directory Users and Computers and added three fictional employee accounts. I used global security groups to organize users by job role.
-3. Used the Delegation of Control Wizard on `IAM-Lab/Users` and selected **Reset user passwords and force password change at next logon** for the IT Helpdesk group. The delegation was scoped to the lab's Users OU.
-4. Disabled Casey Rivera's account and moved it to `IAM-Lab/Disabled Users`. I verified the account's location and disabled status in Active Directory Users and Computers.
-5. Saved the completed VM state as the `IAM-Lab-Complete` snapshot.
+1. Set up `DC01` as the domain controller and confirmed that Active Directory Domain Services and DNS were running.
+2. Created the `IAM-Lab` structure in Active Directory Users and Computers.
+3. Added three fictional employee accounts and placed them in the Users OU.
+4. Assigned each user to a security group based on the employee role.
+5. Used the Delegation of Control Wizard on `IAM-Lab/Users` to allow the IT Helpdesk group to reset passwords and require a password change at the next sign in.
+6. Disabled Casey Rivera's account and moved it to the `Disabled Users` OU to practice the offboarding process.
+7. Saved the finished virtual machine as the `IAM-Lab-Complete` snapshot.
 
-| Test user | Role group at provisioning | Final account state |
+## Test Accounts
+
+| User | Group | Final status |
 | --- | --- | --- |
 | Taylor Morgan | IT Helpdesk | Enabled |
 | Jordan Blake | HR | Enabled |
 | Casey Rivera | Finance | Disabled and moved to `Disabled Users` |
 
-## Troubleshooting
+## A Problem I Solved
 
-The wizard returned **Name Not Found** when I typed the help-desk group name. I used **Advanced → Find Now** to select the existing group from Active Directory, confirmed it was the only selection, and checked the target OU in the summary before applying the change.
+When I first typed `GG-IT-Helpdesk` into the Delegation of Control Wizard, Active Directory could not find it and showed **Name Not Found**. I clicked **Advanced**, then **Find Now**, selected the existing group, and checked that only one group was listed. This allowed me to finish the delegation.
 
-## Security Concepts Practiced
+## What I Learned
 
-- **Group-based access.** Organize users into security groups based on their job roles.
-- **Least privilege.** Give the help desk a specific password-reset permission within one OU.
-- **Account lifecycle.** Disable a departing user's account to block new domain sign-ins while retaining the directory record.
+* Security groups make it easier to manage access by job role instead of changing permissions for each person.
+* Least privilege means giving the help desk only the access it needs for its work.
+* Disabling and moving a former employee's account blocks new sign ins while keeping the account record available.
 
-## Evidence
+## Screenshots
 
-The photos show the OU and user layout, the chosen delegation scope, and the final offboarding state. An end-to-end password reset from a standard help-desk account is a follow-up test.
+These screenshots show the directory structure, the delegation setup, and the final disabled account.
 
-| Evidence | What it shows |
-| --- | --- |
-| [Directory structure and users](directory-users.jpg) | The four child OUs and three test identities before offboarding. |
-| [Delegation wizard summary](helpdesk-delegation.jpg) | The `IAM-Lab/Users` OU and the selected IT Helpdesk group. |
+* [Directory structure and users](directory-users.jpg)
+* [Delegation wizard summary](helpdesk-delegation.jpg)
 
-![Active Directory Users and Computers showing Casey Rivera's disabled account in IAM-Lab/Disabled Users](casey-rivera-offboarding.jpg)
+![Active Directory Users and Computers showing Casey Rivera's disabled account in the Disabled Users OU](casey-rivera-offboarding.jpg)
 
-## Resume Bullet
+The password reset delegation is configured. I have not yet signed in with a separate help desk account to test the full reset process. That is the next step I plan to add.
 
-- Built a Windows Server 2022 Active Directory home lab, provisioned three test identities with role-based security groups, configured OU-scoped help-desk password-reset delegation, and demonstrated account offboarding.
+## Resume Summary
+
+> Built a Windows Server 2022 Active Directory home lab in VirtualBox, created test users and role based security groups, delegated password reset access to a help desk group, and practiced account offboarding.
